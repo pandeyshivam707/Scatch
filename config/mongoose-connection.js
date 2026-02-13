@@ -1,8 +1,11 @@
 const mongoose = require('mongoose');
+const config = require('config');
+const dbgr = require('debug')('development:mongoose');
+
 
 mongoose
-.connect("mongodb://localhost:27017/scatch")
-.then(() => console.log('Connected to DB'))
-.catch((err) => console.log(err))
+.connect(`${config.get('MONGODB_URI')}/scatch`)
+.then(() => dbgr('Connected to DB'))
+.catch((err) => dbgr(err))
 
 module.exports = mongoose.connection;
