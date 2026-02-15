@@ -10,5 +10,5 @@ router.post('/register', registerUser);
 
 router.post('/login', loginUser);
 
-router.post('logout', logOut);
+router.get('/logout', logOut);
 module.exports = router;

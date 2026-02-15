@@ -1,8 +1,13 @@
 const express = require('express');
 const router = express.Router();
+const Product = require("../models/productmodel");
 
-router.get('/', (req,res) => {
-    res.send('hey from product url');
+router.get('/', async (req, res) => {
+
+    const products = await Product.find();   // assuming mongoose model
+
+    res.render("shop", { products });
 });
+
 
 module.exports = router;

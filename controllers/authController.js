@@ -10,10 +10,16 @@ module.exports.registerUser = async(req,res) => {
 
         let user = await userModel.findOne({email : email});
 
-        if(user) return res.status(401).send('User already exist');
+        if(user) {
+            req.flash('error', 'User already exist');
+            return res.redirect('/');
+        }
         bcrypt.genSalt(10, (err,salt) => {
             bcrypt.hash(password, salt , async(err, hash) => {
-                if(err) return res.send(err.message);
+                if(err) {
+                    req.flash('error', err.message);
+                    return res.redirect('/');
+                }
                 else{ 
                 let user = await userModel.create({
                     email ,
@@ -23,12 +29,13 @@ module.exports.registerUser = async(req,res) => {
 
                 let token = generateToken(user);
                 res.cookie('token' , token);
-                res.send('user created successfully');
+                res.redirect('/shop');
                 }
             });
         });
     }catch(err){
-        res.send(err.message);
+        req.flash('error', err.message);
+        res.redirect('/');
     }
 }
 
@@ -36,15 +43,24 @@ module.exports.loginUser = async(req,res) => {
     let {email , password} = req.body;
     let user = await userModel.findOne({email : email});
 
-    if(!user)return res.send('Email or password is incorrect');
+    if(!user) {
+        req.flash('error', 'Email or password is incorrect');
+        return res.redirect('/');
+    }
 
     bcrypt.compare(password, user.password , (err,result) => {
         if(result){
             let token = generateToken(user);
             res.cookie("Token" , token);
-            res.send('You are logged in');
+            res.redirect('/shop');
         }else{
-            res.status(400).send('Email or password is incorrect');
+            req.flash('error', 'Email or password is incorrect');
+            res.redirect('/');
         }
     })
+}
+
+module.exports.logOut = (req,res) => {
+    res.clearCookie('Token');
+    res.redirect('/');
 }
